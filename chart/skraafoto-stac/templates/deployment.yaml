@@ -86,6 +86,10 @@ spec:
                 secretKeyRef:
                   name: {{ required "auth.introspection.existingSecret is required with introspection.url" $.Values.auth.introspection.existingSecret }}
                   key: {{ $.Values.auth.introspection.existingSecretKey }}
+            {{- with $.Values.auth.introspection.webservice }}
+            - name: OIDC_INTROSPECTION_WEBSERVICE
+              value: {{ . | quote }}
+            {{- end }}
             {{- end }}
             {{- end }}
           readinessProbe:

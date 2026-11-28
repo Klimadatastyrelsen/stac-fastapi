@@ -335,6 +335,7 @@ def introspecting_app(monkeypatch):
         introspection_url="https://issuer.example/api/keys/introspect",
         introspection_client_id="stac-api",
         introspection_client_secret="s3cret",
+        introspection_webservice="rest/stac",
     )
     calls = []
 
@@ -434,6 +435,85 @@ def test_a_single_audience_string_is_accepted(introspecting_app, monkeypatch):
     monkeypatch.setattr(auth, "_introspect", lambda token: reply(aud="stac-api"))
     with TestClient(app) as client:
         assert client.get("/data", params={"token": "opaque-key"}).status_code == 200
+
+
+LEGACY = {"sub": "legacy:key-1", "aud": None}
+
+
+@pytest.mark.parametrize(
+    "webservices", [["rest/stac"], ["rest"], ["wms/other", "rest/stac"]]
+)
+def test_a_key_reaching_the_webservice_needs_no_audience(
+    introspecting_app, monkeypatch, webservices
+):
+    app, auth, _ = introspecting_app
+    monkeypatch.setattr(
+        auth, "_introspect", lambda token: reply(**LEGACY, webservices=webservices)
+    )
+    with TestClient(app) as client:
+        response = client.get("/data", params={"token": "opaque-key"})
+    assert response.status_code == 200
+    assert response.json() == {"sub": "legacy:key-1", "products": []}
+
+
+@pytest.mark.parametrize(
+    "webservices",
+    [[], ["rest/stac2"], ["rest/stac_x"], ["rest/stac/items"], [None], "rest/stac"],
+)
+def test_a_key_missing_the_webservice_is_denied(
+    introspecting_app, monkeypatch, webservices
+):
+    app, auth, _ = introspecting_app
+    monkeypatch.setattr(
+        auth, "_introspect", lambda token: reply(**LEGACY, webservices=webservices)
+    )
+    with TestClient(app) as client:
+        response = client.get("/data", params={"token": "opaque-key"})
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"active": False},
+        {"iss": "https://wrong.example"},
+        {"scope": "openid profile"},
+        {"exp": int(time.time()) - 1},
+        {"sub": ""},
+    ],
+)
+def test_a_key_reaching_the_webservice_still_meets_the_other_rules(
+    introspecting_app, monkeypatch, overrides
+):
+    app, auth, _ = introspecting_app
+    body = reply(**{**LEGACY, "webservices": ["rest/stac"], **overrides})
+    monkeypatch.setattr(auth, "_introspect", lambda token: body)
+    with TestClient(app) as client:
+        response = client.get("/data", params={"token": "opaque-key"})
+    assert response.status_code == 401
+
+
+def test_without_a_configured_webservice_paths_reach_nothing(
+    introspecting_app, monkeypatch
+):
+    app, auth, _ = introspecting_app
+    monkeypatch.setattr(auth, "introspection_webservice", "")
+    monkeypatch.setattr(
+        auth, "_introspect", lambda token: reply(**LEGACY, webservices=["rest/stac"])
+    )
+    with TestClient(app) as client:
+        response = client.get("/data", params={"token": "opaque-key"})
+    assert response.status_code == 401
+
+
+def test_the_configured_webservice_is_normalized():
+    auth = OIDCTokenAuth(
+        "https://issuer.example",
+        "stac",
+        "https://issuer.example/jwks",
+        introspection_webservice="/Rest/STAC/",
+    )
+    assert auth.introspection_webservice == "rest/stac"
 
 
 def test_opaque_keys_need_a_configured_introspection_endpoint():

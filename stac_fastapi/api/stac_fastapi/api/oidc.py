@@ -56,6 +56,7 @@ class OIDCTokenAuth:
         introspection_url: str = "",
         introspection_client_id: str = "",
         introspection_client_secret: str = "",
+        introspection_webservice: str = "",
     ):
         if not issuer or not audience or not jwks_url:
             raise ValueError("OIDC issuer, audience and JWKS URL are required")
@@ -74,6 +75,8 @@ class OIDCTokenAuth:
         self.introspection_url = introspection_url
         self.introspection_client_id = introspection_client_id
         self.introspection_client_secret = introspection_client_secret
+        # kds-auth's webservice paths are lowercase, without outer slashes
+        self.introspection_webservice = introspection_webservice.strip("/").lower()
         self._decisions: Dict[str, _Decision] = {}
         self._lock = Lock()
 
@@ -170,8 +173,10 @@ class OIDCTokenAuth:
             return None
         audience = body.get("aud")
         audiences = {audience} if isinstance(audience, str) else set(audience or ())
-        # a key names the applications it may be spent on, this API has to be one of them
-        if self.introspection_client_id not in audiences:
+        # the key names this api in aud or reaches its path; legacy keys only carry paths
+        if self.introspection_client_id not in audiences and not self._reaches(
+            body.get("webservices")
+        ):
             return None
         if API_KEY_SCOPE not in str(body.get("scope", "")).split():
             return None
@@ -182,6 +187,16 @@ class OIDCTokenAuth:
         if not isinstance(subject, str) or not subject:
             return None
         return body
+
+    def _reaches(self, grants: object) -> bool:
+        path = self.introspection_webservice
+        if not path or not isinstance(grants, list):
+            return False
+        # the gateway adaptor's rule: a grant covers its path and everything below it
+        return any(
+            isinstance(grant, str) and (path == grant or path.startswith(grant + "/"))
+            for grant in grants
+        )
 
     def _products(self, claims: dict) -> Set[str]:
         products = claims.get("entitlements", [])
