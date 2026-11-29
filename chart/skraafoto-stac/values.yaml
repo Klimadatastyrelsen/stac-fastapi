@@ -48,9 +48,11 @@ auth:
   # decisions are cached 30s and never past the key's exp, so a revoked key lingers that long
   introspection:
     url: "" # rfc 7662 endpoint; kds-auth answers api keys at /api/keys/introspect
-    clientId: "" # required with url; this api's oauth client, which a key must name in `aud`
+    clientId: "" # required with url; this api's oauth client, which a key names in `aud`
     existingSecret: "" # required with url; holds this api's oauth client secret
     existingSecretKey: OIDC_INTROSPECTION_CLIENT_SECRET
+    # this api's path at the gateway, e.g. rest/skraafoto_api/v2; a key whose `webservices` reach it needs no `aud`
+    webservice: ""
   # declared at kds-auth after every deploy; a row's product_id must equal an entitlement key
   entitlements:
     url: "" # kds-auth's /api/client/entitlements; empty skips the declaration
