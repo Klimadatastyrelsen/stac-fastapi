@@ -17,7 +17,7 @@ STAC API'ets core består af tre komponenter:
 
 Der opereres med collections, som indeholder en samling af items.
 
-![Relationship between collection with items](https://raw.githubusercontent.com/SDFIdk/skraafoto_stac_public/main/media/Skr%C3%A5foto-STAC-API.svg)
+![Relationship between collection with items](images/skraafoto-stac-api.png)
 
 ### STAC API
 
@@ -877,7 +877,7 @@ Den klassiske fotogrammetriske form:
 
 Eller formuleret på matrixform:
 
-![matrix_form](https://raw.githubusercontent.com/SDFIdk/skraafoto_stac_public/main/media/matrix_form.svg)
+![matrix_form](images/matrix-form.png)
 
 ## How to get started
 
@@ -888,7 +888,7 @@ Guiden er en hurtig gennemgang af, hvordan man får skråfotos for et bestemt ge
 - **Skåfoto STAC API** leverer metadata om skråfotos. Dens URL starter med `https://api.dataforsyningen.dk/rest/skraafoto_api/v2`, men for at bruge URL'en er det et krav, at der bliver specificeret paths og query parameters.
 - **Skåfoto Server** leverer skråfotos som [Cloud Optimized Geotiff](https://www.cogeo.org) (`COG`), hvor der kan bruges range request. Dens URL starter med `https://cdn.dataforsyningen.dk/skraafoto_server`, men for at bruge URL'en er det et krav, at der bliver specificeret paths og query parameters.
 
-![For klienter med understøttelse af COGs](https://raw.githubusercontent.com/SDFIdk/skraafoto_stac_public/main/media/Skr%C3%A5fotodistribution-HTTPServer.svg)
+![For klienter med understøttelse af COGs](images/skraafotodistribution-httpserver.png)
 
 #### Eksempel
 
