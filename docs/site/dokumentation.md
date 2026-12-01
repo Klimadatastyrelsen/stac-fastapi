@@ -4,6 +4,10 @@ description: Søg efter skråfotos og deres metadata med Skraafoto STAC API, og 
 
 # Skraafoto STAC API
 
+:::caution[Obs. Skråfoto STAC API er nu version 2]
+Skråfoto STAC API er overgået fra version 1 til version 2, og endpoints skal derfor opdateres. Hvis din integration stadig kalder `/v1`, skal kaldene opdateres til `/v2`.
+:::
+
 ## Introduktion
 
 Skraafoto-stac-api bygger på API-specifikationen STAC (Spatio Temporal Asset Catalog), en nyere API-standard med formål at forene dynamisk søgning og forespørgsler af geospatielt data.
