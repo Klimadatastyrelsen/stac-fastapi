@@ -73,8 +73,11 @@ forwardedAllowIps: ""
 # only needed when the gateway forwards the path unstripped; links follow x-forwarded-prefix
 rootPath: ""
 
-# uvicorn worker processes per pod; two fit the 1gi limit, add throughput with replicaCount
+# worker processes per pod; two fit the 1gi limit, add throughput with replicaCount
 webConcurrency: "2"
+
+# extra container env, e.g. MALLOC_ARENA_MAX or GUNICORN_MAX_REQUESTS without a new image
+extraEnv: []
 
 podSecurityContext:
   runAsNonRoot: true
