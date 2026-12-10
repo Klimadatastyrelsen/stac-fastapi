@@ -5,6 +5,8 @@ from uvicorn.workers import UvicornWorker
 # workers come from WEB_CONCURRENCY and trusted proxies from FORWARDED_ALLOW_IPS, both gunicorn defaults
 bind = "0.0.0.0:8081"
 keepalive = 65
+# uvicorn's access logger is rebound to gunicorn's, which is off by default
+accesslog = "-"
 
 # recycle each worker before slow rss growth reaches the cgroup limit; jitter staggers the restarts
 max_requests = int(os.environ.get("GUNICORN_MAX_REQUESTS", "10000"))
