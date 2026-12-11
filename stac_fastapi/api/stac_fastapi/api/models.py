@@ -1,7 +1,11 @@
 """Api request/response models."""
 
+import datetime
 import importlib.util
+import json
+from decimal import Decimal
 from typing import Optional, Type, Union
+from uuid import UUID
 
 import attr
 
@@ -24,7 +28,31 @@ from stac_fastapi.types.search import (
 )
 
 
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse as _StarletteJSONResponse
+
+
+def _json_default(obj):
+    # types orjson encoded natively; stdlib json needs them spelled out
+    if isinstance(obj, (datetime.datetime, datetime.date, datetime.time)):
+        return obj.isoformat()
+    if isinstance(obj, Decimal):
+        return float(obj)
+    if isinstance(obj, UUID):
+        return str(obj)
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
+class JSONResponse(_StarletteJSONResponse):
+    """stdlib-json response that still encodes the date/decimal/uuid types orjson handled."""
+
+    def render(self, content) -> bytes:
+        return json.dumps(
+            content,
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+            default=_json_default,
+        ).encode("utf-8")
 
 
 def create_request_model(
