@@ -30,6 +30,9 @@ spec:
             - name: http
               containerPort: 8081
           env:
+            # surfaced in openapi info.version at GET /api so a rollout can be verified
+            - name: STAC_FASTAPI_VERSION
+              value: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
             - name: TZ
               value: Europe/Copenhagen
             - name: WEB_CONCURRENCY
