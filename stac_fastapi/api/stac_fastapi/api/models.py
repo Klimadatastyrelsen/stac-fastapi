@@ -24,11 +24,7 @@ from stac_fastapi.types.search import (
 )
 
 
-try:
-    import orjson  # noqa
-    from fastapi.responses import ORJSONResponse as JSONResponse
-except ImportError:  # pragma: nocover
-    from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse
 
 
 def create_request_model(
